@@ -145,7 +145,9 @@ class CachedRecipe(db.Model):
     __tablename__ = 'cached_recipes'
     
     id = db.Column(db.Integer, primary_key=True)
-    query = db.Column(db.String(255), unique=True, nullable=False)
+    # Keep DB column name as 'query' for compatibility, but avoid colliding
+    # with Flask-SQLAlchemy's model.query descriptor.
+    search_query = db.Column('query', db.String(255), unique=True, nullable=False)
     recipe_id = db.Column(db.Integer, db.ForeignKey('recipes.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     recipe = db.relationship('Recipe', backref='cache_queries')
