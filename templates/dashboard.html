@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pakana Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-body">
+  <main class="dashboard-page">
+    <header class="db-header">
+      <div>
+        <p class="db-eyebrow">Pakana Analytics</p>
+        <h1>Kitchen Intelligence Dashboard</h1>
+        <p>Track spend, nutrition patterns, and ingredient usage from your meal logs.</p>
+      </div>
+      <a class="db-link" href="/">Back to Meal Planner</a>
+    </header>
+
+    <section class="db-grid">
+      <div class="db-col">
+        <article class="db-card db-card-lg">
+          <div class="db-card-head">
+            <h3>Total Spend</h3>
+            <span>Last 7 days</span>
+          </div>
+          <div class="db-big-number" id="db-total-spend">INR 0.00</div>
+          <canvas id="spendMixChart" height="120"></canvas>
+        </article>
+
+        <article class="db-card">
+          <div class="db-card-head">
+            <h3>Meal Cost Average</h3>
+            <span id="db-total-meals">0 meals</span>
+          </div>
+          <p class="db-mid-number" id="db-avg-cost">INR 0.00</p>
+          <div class="db-progress-wrap">
+            <div class="db-progress-label">
+              <span>Monthly Budget Use</span>
+              <span id="db-budget-pct">0%</span>
+            </div>
+            <div class="db-progress-track">
+              <div class="db-progress-fill" id="db-budget-progress" style="width: 0%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="db-card db-list-card">
+          <div class="db-card-head">
+            <h3>Recent Dishes</h3>
+            <span>Latest logs</span>
+          </div>
+          <ul id="db-recent-dishes"></ul>
+        </article>
+      </div>
+
+      <div class="db-col">
+        <article class="db-card db-card-lg">
+          <div class="db-card-head">
+            <h3>Macro Balance</h3>
+            <span>Latest plan</span>
+          </div>
+          <div class="db-chart-center">
+            <canvas id="macroChart" height="200"></canvas>
+            <p id="db-macro-empty" class="db-empty-note" style="display: none;">Generate a plan to populate macro split.</p>
+          </div>
+          <div class="db-legend" id="db-macro-legend"></div>
+        </article>
+
+        <article class="db-card db-card-lg">
+          <div class="db-card-head">
+            <h3>Daily Expense</h3>
+            <span>INR by day</span>
+          </div>
+          <canvas id="dailyExpenseChart" height="170"></canvas>
+        </article>
+      </div>
+
+      <div class="db-col">
+        <article class="db-card db-card-lg">
+          <div class="db-card-head">
+            <h3>Saving Goal</h3>
+            <span>This month</span>
+          </div>
+          <div class="db-gauge-wrap">
+            <canvas id="budgetGaugeChart" height="180"></canvas>
+            <div class="db-gauge-text">
+              <strong id="db-budget-spent">INR 0.00</strong>
+              <span id="db-budget-remaining">INR 0.00 left</span>
+            </div>
+          </div>
+        </article>
+
+        <section class="db-mini-grid">
+          <article class="db-card db-mini-card">
+            <h4>Avg Calories</h4>
+            <p id="db-avg-calories">0 kcal</p>
+          </article>
+          <article class="db-card db-mini-card">
+            <h4>Stock Items</h4>
+            <p id="db-stock-items">0</p>
+          </article>
+          <article class="db-card db-mini-card">
+            <h4>Priced Ingredients</h4>
+            <p id="db-priced-items">0</p>
+          </article>
+          <article class="db-card db-mini-card">
+            <h4>Meals Logged</h4>
+            <p id="db-meals-logged">0</p>
+          </article>
+        </section>
+
+        <article class="db-card db-card-lg">
+          <div class="db-card-head">
+            <h3>Top Ingredients</h3>
+            <span>Usage quantity</span>
+          </div>
+          <canvas id="topIngredientsChart" height="190"></canvas>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pakana</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body class="planner-body">
+  <main class="page">
+    <section class="hero">
+      <div class="hero__content">
+        <div class="badge">Smart Cooking Planner</div>
+        <h1>Pakana turns meal ideas into precise cooking plans.</h1>
+        <p>
+          Scale ingredients, estimate costs, and keep nutrition in view with an
+          Excel-powered backend.
+        </p>
+        <div class="hero-actions">
+          <a href="/dashboard" class="ghost-link">Open Analytics Dashboard</a>
+          <p class="hero-hint">AI recipes • Smart pricing • Inventory sync</p>
+        </div>
+      </div>
+      <div class="hero__panel">
+        <form id="plan-form" class="panel">
+
+          <div class="profile-block">
+            <label class="inline-label">
+              Chef Profile
+              <small id="profile-status"></small>
+            </label>
+            <div class="profile-row">
+              <select id="user-select">
+                <option value="">-- Guest --</option>
+              </select>
+              <button type="button" id="save-user-btn" title="Save Profile">💾</button>
+            </div>
+          </div>
+
+          <label>
+            Dish name
+            <input type="text" name="dish" placeholder="Chicken biryani" required />
+          </label>
+          <div class="grid">
+            <label>
+              Heavy adults
+              <input type="number" name="heavy_adult" min="0" value="0" />
+            </label>
+            <label>
+              Normal adults
+              <input type="number" name="normal_adult" min="0" value="2" />
+            </label>
+            <label>
+              Kids
+              <input type="number" name="kid" min="0" value="0" />
+            </label>
+          </div>
+          <div class="grid">
+            <label>
+              Spice level
+              <select name="spice_level">
+                <option value="mild">Mild</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hot">Hot</option>
+              </select>
+            </label>
+            <label>
+              Method
+              <select name="method">
+                <option value="stove">Stove</option>
+                <option value="oven">Oven</option>
+                <option value="pressure">Pressure</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2" style="margin-top: 10px;">
+            <label>
+              Diet Type
+              <select name="diet_type">
+                <option value="none">Standard</option>
+                <option value="low_carb">Low Carb</option>
+                <option value="high_protein">High Protein</option>
+                <option value="vegan">Vegan</option>
+              </select>
+            </label>
+            <label>
+              Allergies
+              <input type="text" name="allergies" placeholder="e.g. nuts, dairy">
+            </label>
+          </div>
+          <button type="submit" class="panel-submit">Generate plan</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="results" id="results">
+      <div class="results__header">
+        <h2>Plan output</h2>
+        <p class="subtle" id="results-subtitle">Ingredients will appear here once you run a plan.</p>
+      </div>
+
+      <div class="loading" id="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Generating your cooking plan...</p>
+      </div>
+
+      <div class="meal-label" id="meal-label" style="display: none;">
+        <span class="meal-emoji" id="meal-emoji"></span>
+        <span class="meal-text" id="meal-text"></span>
+        <span class="meal-servings" id="meal-servings"></span>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-main">
+          <div class="compact-row">
+            <div class="card card--compact" id="nutrition-card">
+              <h3>🥗 Nutrition</h3>
+              <div id="nutrition-summary" class="metric"></div>
+            </div>
+            <div class="card card--compact" id="cost-card">
+              <h3>💰 Cost</h3>
+              <div id="cost-summary" class="metric"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="plan-side">
+          <div class="card" id="grocery-card">
+            <h3>🛒 Grocery Needs</h3>
+            <ul id="grocery-list" class="grocery-modern"></ul>
+            <p class="subtle" id="grocery-empty">All ingredients in stock!</p>
+          </div>
+
+          <div class="card action-panel" id="action-buttons" style="display: none;">
+            <p class="subtle">Ready to cook? Save this meal and auto-update stock.</p>
+            <button id="btn-log-meal" class="btn btn--primary">✅ Cook This! (Log Meal)</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="plan-wide">
+        <div class="card card--wide" id="description-card" style="display: none;">
+          <h3>📖 Description</h3>
+          <p id="description-text"></p>
+          <div class="tags" id="tags-container"></div>
+        </div>
+
+        <div class="card" id="ingredients-card">
+          <div class="card-head-inline">
+            <h3>🥘 Scaled Ingredients</h3>
+            <button id="toggle-ingredients-btn" class="chip-btn" type="button" style="display: none;">Show all</button>
+          </div>
+          <p class="subtle" id="ingredients-meta"></p>
+          <ul id="ingredients-list" class="ingredients-modern"></ul>
+        </div>
+
+        <div class="card steps-panel" id="steps-card" style="display: none;">
+          <div class="card-head-inline">
+            <h3>Cooking Steps</h3>
+            <span class="subtle" id="steps-count"></span>
+          </div>
+          <div class="steps-carousel">
+            <button id="step-prev" class="step-nav-btn" type="button" aria-label="Previous step">←</button>
+            <div id="steps-list" class="steps-flow"></div>
+            <button id="step-next" class="step-nav-btn" type="button" aria-label="Next step">→</button>
+          </div>
+          <div id="steps-dots" class="steps-dots"></div>
+        </div>
+      </div>
+
+      <section class="inventory" id="inventory-section"
+        style="margin-top: 32px;">
+        <details>
+          <summary style="font-size: 1.3rem; font-weight: bold; cursor: pointer; list-style: none;">📦 Manage Kitchen
+            Inventory
+            <span style="font-size: 0.8rem; font-weight: normal; color: #666; margin-left: 10px;">(Click to expand)</span>
+          </summary>
+          <div class="card card--wide" style="margin-top: 20px;">
+            <div class="table-wrapper" style="max-height: 400px; overflow-y: auto;">
+              <table id="stock-table" style="width: 100%;">
+                <thead>
+                  <tr>
+                    <th>Ingredient</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <!-- Actions handled by inline edit -->
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+              </table>
+            </div>
+            <div style="margin-top: 15px; display: flex; justify-content: space-between;">
+              <button id="add-stock-btn" class="btn btn--secondary"
+                style="border: 1px dashed #ccc; background: white; color: #666;">+ Add New Item</button>
+              <button id="save-stock-btn" class="btn btn--primary">💾 Save Inventory Changes</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="history" id="history-section"
+        style="margin-top: 32px;">
+        <div class="results__header">
+          <h2>📊 Kitchen Insights</h2>
+          <p class="subtle">A richer snapshot of your meal history, spending, and ingredient activity.</p>
+        </div>
+
+        <div class="history-modern-grid">
+          <div class="card hm-kpi-card">
+            <h3>🧾 Summary</h3>
+            <div class="hm-kpis">
+              <div class="hm-kpi">
+                <span>Meals Logged</span>
+                <strong id="hm-total-meals">0</strong>
+              </div>
+              <div class="hm-kpi">
+                <span>Total Spend</span>
+                <strong id="hm-total-spend">INR 0.00</strong>
+              </div>
+              <div class="hm-kpi">
+                <span>Avg Calories</span>
+                <strong id="hm-avg-calories">0 kcal</strong>
+              </div>
+              <div class="hm-kpi">
+                <span>Unique Ingredients</span>
+                <strong id="hm-unique-ingredients">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hm-trend-card">
+            <div class="hm-card-head">
+              <h3>📈 7-Day Spend Trend</h3>
+              <span id="hm-trend-max">Peak: INR 0</span>
+            </div>
+            <div id="history-trend-bars" class="hm-trend-bars"></div>
+          </div>
+
+          <div class="card hm-top-card">
+            <h3>🥘 Most Used Ingredients</h3>
+            <ul id="hm-top-ingredients" class="hm-top-list"></ul>
+          </div>
+        </div>
+
+        <div class="history-modern-logs">
+          <div class="card">
+            <div class="hm-card-head">
+              <h3>🍽 Recent Meals</h3>
+              <span>Latest cooking sessions</span>
+            </div>
+            <div id="meal-timeline" class="hm-meal-timeline"></div>
+          </div>
+          <div class="card">
+            <div class="hm-card-head">
+              <h3>📦 Usage Activity</h3>
+              <span>Ingredient movement</span>
+            </div>
+            <div id="usage-feed" class="hm-usage-feed"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
